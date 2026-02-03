@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Karin - 究極のパーソナライズブレンド</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+            /* iOS optimizations */
+            -webkit-text-size-adjust: 100%;
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            color: white;
+        }
+
+        h1 {
+            font-size: 3em;
+            font-weight: 300;
+            letter-spacing: 8px;
+            margin-bottom: 10px;
+        }
+
+        .tagline {
+            font-size: 1.1em;
+            letter-spacing: 3px;
+            opacity: 0.9;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            margin: 30px 0;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .section-title {
+            font-size: 1.8em;
+            margin-bottom: 30px;
+            color: #667eea;
+            text-align: center;
+        }
+
+        .question {
+            margin: 25px 0;
+        }
+
+        .question-text {
+            font-size: 1.1em;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option {
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            /* Faster transition for touch */
+            background: white;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        @media (hover: hover) {
+            .option:hover {
+                border-color: #667eea;
+                background: #f8f9ff;
+                transform: translateX(5px);
+            }
+        }
+
+        .option:active {
+            border-color: #667eea;
+            background: #f0f4ff;
+            transform: scale(0.98);
+        }
+
+        .option.selected {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: 500;
+        }
+
+        .color-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .color-option {
+            aspect-ratio: 1;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 4px solid transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2em;
+            color: white;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
+            font-weight: 500;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        @media (hover: hover) {
+            .color-option:hover {
+                transform: scale(1.1);
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            }
+        }
+
+        .color-option:active {
+            transform: scale(0.95);
+        }
+
+        .color-option.selected {
+            border-color: white;
+            box-shadow: 0 0 0 4px #667eea;
+            transform: scale(1.05);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 18px 50px;
+            font-size: 1.1em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: block;
+            margin: 40px auto 0;
+            letter-spacing: 2px;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        @media (hover: hover) {
+            .btn:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 15px 40px rgba(102, 126, 234, 0.6);
+            }
+        }
+
+        .btn:active {
+            transform: scale(0.96);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result {
+            display: none;
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        .result-header {
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .result-title {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .blend-info {
+            background: #f8f9ff;
+            padding: 25px;
+            border-radius: 15px;
+            margin: 20px 0;
+            border-left: 5px solid #667eea;
+        }
+
+        .blend-name {
+            font-size: 1.5em;
+            color: #667eea;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+
+        .ingredients {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .ingredient {
+            background: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .personality-match {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+
+        .restart-btn {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .restart-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s;
+        }
+
+        .share-btn {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+            margin-top: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .share-btn:hover {
+            background: #f8f9ff;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .share-btn:active {
+            transform: scale(0.96);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+
+            header {
+                padding: 30px 15px;
+            }
+
+            h1 {
+                font-size: 2em;
+                letter-spacing: 4px;
+            }
+
+            .card {
+                padding: 25px;
+                margin: 20px 0;
+            }
+
+            .color-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 15px;
+            }
+
+            .btn {
+                padding: 16px 30px;
+                width: 80%;
+                max-width: 300px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 1.8em;
+                letter-spacing: 2px;
+            }
+
+            .tagline {
+                font-size: 1em;
+            }
+
+            .section-title {
+                font-size: 1.5em;
+                margin-bottom: 25px;
+            }
+
+            .card {
+                padding: 20px 15px;
+                border-radius: 15px;
+            }
+
+            .question-text {
+                font-size: 1em;
+            }
+
+            .option {
+                padding: 12px 15px;
+                font-size: 0.95em;
+            }
+
+            .color-grid {
+                gap: 10px;
+            }
+
+            .color-option {
+                font-size: 1em;
+            }
+
+            .btn {
+                width: 100%;
+                margin-top: 30px;
+                padding: 16px;
+                font-size: 1em;
+            }
+
+            .result-title {
+                font-size: 1.8em;
+            }
+
+            .blend-name {
+                font-size: 1.3em;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>Karin</h1>
+            <p class="tagline">究極のパーソナライズブレンド</p>
+        </header>
+
+        <div id="diagnostic" class="card">
+            <div class="progress-bar">
+                <div id="progressFill" class="progress-fill" style="width: 0%"></div>
+            </div>
+
+            <div id="step1">
+                <h2 class="section-title">性格診断</h2>
+
+                <div class="question">
+                    <p class="question-text">Q1. 休日の過ごし方は？</p>
+                    <div class="options">
+                        <div class="option" data-q="q1" data-v="active">アクティブに外出する</div>
+                        <div class="option" data-q="q1" data-v="home">自宅でリラックスする</div>
+                        <div class="option" data-q="q1" data-v="creative">趣味や創作活動をする</div>
+                        <div class="option" data-q="q1" data-v="social">友人と過ごす</div>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <p class="question-text">Q2. ストレスを感じたとき、どうする？</p>
+                    <div class="options">
+                        <div class="option" data-q="q2" data-v="exercise">運動や身体を動かす</div>
+                        <div class="option" data-q="q2" data-v="alone">一人の時間を大切にする</div>
+                        <div class="option" data-q="q2" data-v="talk">誰かに話を聞いてもらう</div>
+                        <div class="option" data-q="q2" data-v="distract">気分転換に何かをする</div>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <p class="question-text">Q3. 仕事やプライベートで大切にしていることは？</p>
+                    <div class="options">
+                        <div class="option" data-q="q3" data-v="achievement">目標達成・成果</div>
+                        <div class="option" data-q="q3" data-v="balance">バランス・調和</div>
+                        <div class="option" data-q="q3" data-v="growth">成長・学び</div>
+                        <div class="option" data-q="q3" data-v="relations">人間関係・つながり</div>
+                    </div>
+                </div>
+
+                <button class="btn" onclick="goToColorDiagnosis()">次へ進む</button>
+            </div>
+
+            <div id="step2" style="display: none;">
+                <h2 class="section-title">カラー診断</h2>
+                <p style="text-align: center; margin-bottom: 30px; font-size: 1.1em;">
+                    直感で惹かれる色を選んでください
+                </p>
+
+                <div class="color-grid">
+                    <div class="color-option" data-color="blue"
+                        style="background: linear-gradient(135deg, #4A90E2, #357ABD);">青</div>
+                    <div class="color-option" data-color="yellow"
+                        style="background: linear-gradient(135deg, #F5D547, #E8B428);">黄</div>
+                    <div class="color-option" data-color="red"
+                        style="background: linear-gradient(135deg, #E74C3C, #C0392B);">赤</div>
+                    <div class="color-option" data-color="green"
+                        style="background: linear-gradient(135deg, #2ECC71, #27AE60);">緑</div>
+                    <div class="color-option" data-color="orange"
+                        style="background: linear-gradient(135deg, #FF9500, #E67E00);">橙</div>
+                    <div class="color-option" data-color="navy"
+                        style="background: linear-gradient(135deg, #34495E, #2C3E50);">紺</div>
+                    <div class="color-option" data-color="purple"
+                        style="background: linear-gradient(135deg, #9B59B6, #8E44AD);">紫</div>
+                </div>
+
+                <button class="btn" onclick="showResult()">診断結果を見る</button>
+            </div>
+        </div>
+
+        <div id="result" class="card result">
+            <div class="result-header">
+                <h2 class="result-title">あなたへのおすすめ</h2>
+                <p id="personalityType"></p>
+            </div>
+
+            <div class="blend-info">
+                <div class="blend-name" id="blendName"></div>
+                <p id="blendDescription"></p>
+
+                <h3 style="margin: 20px 0 10px 0; color: #667eea;">ブレンド内容</h3>
+                <div class="ingredients" id="ingredients"></div>
+            </div>
+
+            <div class="personality-match">
+                <h3 style="margin-bottom: 15px; color: #667eea;">あなたの特徴</h3>
+                <p id="personalityDescription"></p>
+            </div>
+
+            <div class="personality-match">
+                <h3 style="margin-bottom: 15px; color: #667eea;">期待できる効果</h3>
+                <p id="effects"></p>
+            </div>
+
+            <button class="btn restart-btn" onclick="restart()">もう一度診断する</button>
+            <button class="btn share-btn" onclick="shareResult()">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="18" cy="5" r="3"></circle>
+                    <circle cx="6" cy="12" r="3"></circle>
+                    <circle cx="18" cy="19" r="3"></circle>
+                    <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                    <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                </svg>
+                結果をシェアする
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const answers = {
+            q1: null,
+            q2: null,
+            q3: null,
+            color: null
+        };
+
+        const blendDatabase = {
+            'active-blue': {
+                name: 'クリアフォーカス ブレンド',
+                description: '活動的でありながら冷静な判断力を求めるあなたへ。集中力と爽快感を両立させる洗練されたブレンドです。',
+                ingredients: ['ペパーミント', 'ユーカリ', 'ローズマリー', 'レモン'],
+                personality: '行動力があり、論理的思考を大切にするタイプ。目標に向かって効率的に進む力があります。',
+                effects: '思考をクリアにし、集中力を高めながら、心身をリフレッシュします。仕事のパフォーマンス向上に最適です。'
+            },
+            'active-yellow': {
+                name: 'エナジーブースト ブレンド',
+                description: 'ポジティブなエネルギーで満ち溢れたあなたへ。活力と明るさを引き出す、太陽のようなブレンドです。',
+                ingredients: ['オレンジスイート', 'グレープフルーツ', 'ベルガモット', 'ジンジャー'],
+                personality: '社交的で明るく、周囲を元気にする存在。前向きなエネルギーを持っています。',
+                effects: '気分を高揚させ、活力を与えます。朝のスタートや新しいチャレンジを始める時に最適です。'
+            },
+            'active-red': {
+                name: 'パッション ドライブ ブレンド',
+                description: '情熱的に行動するあなたへ。内なる熱量を引き出し、勇気と自信をもたらすパワフルなブレンドです。',
+                ingredients: ['シナモン', 'ブラックペッパー', 'オレンジ', 'クローブ'],
+                personality: 'チャレンジ精神旺盛で、リーダーシップを発揮するタイプ。情熱を持って物事に取り組みます。',
+                effects: '自信とやる気を高め、行動力を引き出します。重要なプレゼンや挑戦の前に最適です。'
+            },
+            'active-green': {
+                name: 'ナチュラル バイタリティ ブレンド',
+                description: '自然体で健康的なライフスタイルを目指すあなたへ。心身のバランスを保ちながら活動的に過ごせるブレンドです。',
+                ingredients: ['ティーツリー', 'サイプレス', 'ユーカリ', 'ライム'],
+                personality: 'バランス感覚に優れ、自然との調和を大切にするタイプ。健康的な生活を心がけています。',
+                effects: '心身をリフレッシュし、自然なエネルギーを引き出します。運動前や自然の中で過ごす時に最適です。'
+            },
+            'active-orange': {
+                name: 'ダイナミック ジョイ ブレンド',
+                description: '創造的でエネルギッシュなあなたへ。楽しさと活力が融合した、明るく力強いブレンドです。',
+                ingredients: ['タンジェリン', 'マンダリン', 'ジンジャー', 'レモングラス'],
+                personality: '創造性豊かで行動的。楽しみながら物事を進める力があります。',
+                effects: '創造性を刺激し、ポジティブなエネルギーを生み出します。新しいアイデアを形にする時に最適です。'
+            },
+            'active-navy': {
+                name: 'ディープ コンセントレーション ブレンド',
+                description: '深い集中力を持って行動するあなたへ。落ち着きと活力のバランスを保つ、知的なブレンドです。',
+                ingredients: ['ローズマリー', 'バジル', 'パイン', 'ペパーミント'],
+                personality: '深い思考力と実行力を併せ持つタイプ。計画的に物事を進める力があります。',
+                effects: '深い集中状態をサポートしながら、持続的な活力を提供します。長時間の作業や学習に最適です。'
+            },
+            'active-purple': {
+                name: 'インスピレーション アクティブ ブレンド',
+                description: '直感と行動力を兼ね備えたあなたへ。創造性を刺激しながら、実現する力を高めるブレンドです。',
+                ingredients: ['ラベンダー', 'クラリセージ', 'ペパーミント', 'フランキンセンス'],
+                personality: '芸術的センスと実行力を持つタイプ。直感を信じて行動する力があります。',
+                effects: 'インスピレーションを高めながら、それを形にする集中力をサポートします。クリエイティブワークに最適です。'
+            },
+            'home-blue': {
+                name: 'トランキル リトリート ブレンド',
+                description: '静かな時間を大切にするあなたへ。心を落ち着かせ、深いリラクゼーションをもたらすブレンドです。',
+                ingredients: ['ラベンダー', 'カモミール', 'マジョラム', 'ベルガモット'],
+                personality: '内省的で冷静、自分の時間を大切にするタイプ。深く考える力があります。',
+                effects: '心を鎮め、質の高いリラクゼーションをもたらします。読書や瞑想の時間に最適です。'
+            },
+            'home-yellow': {
+                name: 'コージー コンフォート ブレンド',
+                description: '心地よい空間でくつろぐあなたへ。温かく優しい香りで、安心感に満ちた時間を演出します。',
+                ingredients: ['スイートオレンジ', 'バニラ', 'イランイラン', 'サンダルウッド'],
+                personality: '温かく穏やかで、居心地の良い環境を大切にするタイプ。家での時間を楽しむ力があります。',
+                effects: '心を温め、安らぎと幸福感をもたらします。ホームタイムをより豊かにします。'
+            },
+            'home-red': {
+                name: 'パッショネイト リラックス ブレンド',
+                description: '情熱を内に秘めながらリラックスするあなたへ。温かく深みのある香りで心を満たします。',
+                ingredients: ['シダーウッド', 'パチュリ', 'シナモン', 'オレンジ'],
+                personality: '内に秘めた情熱を持ちながら、落ち着きを保てるタイプ。深い感受性があります。',
+                effects: '心を落ち着かせながら、内なる活力を保ちます。夜のリラックスタイムに最適です。'
+            },
+            'home-green': {
+                name: 'フォレスト サンクチュアリ ブレンド',
+                description: '自然の中にいるような安らぎを求めるあなたへ。森林浴のような癒しをもたらすブレンドです。',
+                ingredients: ['ヒノキ', 'サイプレス', 'シダーウッド', 'ティーツリー'],
+                personality: '自然との調和を大切にし、シンプルな生活を好むタイプ。本質を見極める力があります。',
+                effects: '自然の癒しを感じさせ、心身を深くリラックスさせます。自宅で森林浴気分を味わえます。'
+            },
+            'home-orange': {
+                name: 'サンセット カーム ブレンド',
+                description: '温かく穏やかなひとときを楽しむあなたへ。夕日のような優しさと温もりを感じるブレンドです。',
+                ingredients: ['マンダリン', 'カモミール', 'ネロリ', 'サンダルウッド'],
+                personality: '温和で穏やか、優しさと落ち着きを兼ね備えたタイプ。心地よい時間の流れを大切にします。',
+                effects: '穏やかな幸福感と深いリラックスをもたらします。一日の終わりに最適です。'
+            },
+            'home-navy': {
+                name: 'ディープ リストレーション ブレンド',
+                description: '深い休息を求めるあなたへ。心と体を芯から回復させる、静かで力強いブレンドです。',
+                ingredients: ['ベチバー', 'シダーウッド', 'ラベンダー', 'フランキンセンス'],
+                personality: '内面の深さを持ち、真の休息の価値を知るタイプ。じっくりと回復する力があります。',
+                effects: '深いレベルでの回復をサポートし、質の高い睡眠を促します。疲労回復に最適です。'
+            },
+            'home-purple': {
+                name: 'ミスティック セレニティ ブレンド',
+                description: '精神的な安らぎを求めるあなたへ。瞑想的な深い平和と癒しをもたらす神秘的なブレンドです。',
+                ingredients: ['フランキンセンス', 'ラベンダー', 'サンダルウッド', 'ローズウッド'],
+                personality: 'スピリチュアルな感性を持ち、内面の世界を大切にするタイプ。深い洞察力があります。',
+                effects: '瞑想をサポートし、精神的な平和と明晰さをもたらします。内省の時間に最適です。'
+            },
+            'creative-blue': {
+                name: 'クリエイティブ クラリティ ブレンド',
+                description: '明晰な発想力を持つあなたへ。論理と創造性を融合させ、アイデアを形にする力を高めるブレンドです。',
+                ingredients: ['ローズマリー', 'ペパーミント', 'レモン', 'バジル'],
+                personality: '論理的思考と創造性を併せ持つタイプ。明確なビジョンを持って創作します。',
+                effects: '思考をクリアにし、創造的な問題解決力を高めます。デザインやライティングに最適です。'
+            },
+            'creative-yellow': {
+                name: 'ブライト イマジネーション ブレンド',
+                description: '明るい発想力を持つあなたへ。楽しさとアイデアの泉を溢れさせる、希望に満ちたブレンドです。',
+                ingredients: ['レモン', 'グレープフルーツ', 'ベルガモット', 'ローズマリー'],
+                personality: 'ポジティブで自由な発想を持つタイプ。楽しみながら創造する力があります。',
+                effects: '発想力を刺激し、ポジティブな創造性を引き出します。ブレインストーミングに最適です。'
+            },
+            'creative-red': {
+                name: 'パッション クリエイション ブレンド',
+                description: '情熱的に創作するあなたへ。熱量とインスピレーションを最大限に引き出す力強いブレンドです。',
+                ingredients: ['ジャスミン', 'イランイラン', 'オレンジ', 'パチュリ'],
+                personality: '情熱的で表現力豊か。強い想いを作品に込めるタイプです。',
+                effects: '情熱と創造力を高め、表現の質を深めます。芸術的な創作活動に最適です。'
+            },
+            'creative-green': {
+                name: 'オーガニック インスピレーション ブレンド',
+                description: '自然からインスピレーションを得るあなたへ。大地の恵みを感じさせる、生命力溢れるブレンドです。',
+                ingredients: ['パイン', 'ユーカリ', 'ティーツリー', 'レモン'],
+                personality: '自然を愛し、本質的な美しさを追求するタイプ。シンプルで力強い表現力があります。',
+                effects: '自然のエネルギーを感じさせ、本質的な創造性を引き出します。ナチュラルなデザインに最適です。'
+            },
+            'creative-orange': {
+                name: 'ヴァイブラント アート ブレンド',
+                description: '生き生きとした表現力を持つあなたへ。エネルギッシュで遊び心のある創造性を刺激するブレンドです。',
+                ingredients: ['タンジェリン', 'ジンジャー', 'レモングラス', 'イランイラン'],
+                personality: 'エネルギッシュで表現豊か。遊び心を持って創造するタイプです。',
+                effects: '創造的エネルギーを活性化し、自由な表現を促します。実験的な創作活動に最適です。'
+            },
+            'creative-navy': {
+                name: 'プロフェッショナル クラフト ブレンド',
+                description: '職人気質で創作するあなたへ。集中力と完成度を高める、プロフェッショナルなブレンドです。',
+                ingredients: ['ベチバー', 'シダーウッド', 'ローズマリー', 'フランキンセンス'],
+                personality: '完璧主義で技術を重視するタイプ。深い集中力で作品を磨き上げます。',
+                effects: '深い集中状態をサポートし、細部へのこだわりを高めます。精密な作業に最適です。'
+            },
+            'creative-purple': {
+                name: 'ミスティカル アート ブレンド',
+                description: '直感的な創造性を持つあなたへ。スピリチュアルなインスピレーションを呼び覚ます神秘的なブレンドです。',
+                ingredients: ['フランキンセンス', 'ミルラ', 'ジャスミン', 'サンダルウッド'],
+                personality: '直感力に優れ、深い感性を持つタイプ。内なる声に従って創造します。',
+                effects: 'スピリチュアルな創造性を高め、深いインスピレーションをもたらします。瞑想的な創作に最適です。'
+            },
+            'social-blue': {
+                name: 'ソーシャル ハーモニー ブレンド',
+                description: '知的なコミュニケーションを楽しむあなたへ。明晰さと穏やかさを両立する、洗練されたブレンドです。',
+                ingredients: ['ベルガモット', 'ゼラニウム', 'ラベンダー', 'ペパーミント'],
+                personality: '知性的で冷静、良好な人間関係を築くタイプ。バランスの取れたコミュニケーションができます。',
+                effects: 'リラックスしながら社交性を高め、心地よい会話をサポートします。社交の場に最適です。'
+            },
+            'social-yellow': {
+                name: 'ジョイフル コネクション ブレンド',
+                description: '明るく楽しい交流を求めるあなたへ。笑顔と喜びを引き出す、太陽のように温かいブレンドです。',
+                ingredients: ['オレンジスイート', 'レモン', 'グレープフルーツ', 'ペパーミント'],
+                personality: '明るく社交的で、周囲を笑顔にする力を持つタイプ。ポジティブなエネルギーを分かち合います。',
+                effects: '気分を高揚させ、楽しい雰囲気を作り出します。パーティーや集まりに最適です。'
+            },
+            'social-red': {
+                name: 'カリスマティック プレゼンス ブレンド',
+                description: '存在感のある交流を楽しむあなたへ。自信と魅力を引き出す、情熱的なブレンドです。',
+                ingredients: ['イランイラン', 'ジャスミン', 'オレンジ', 'シナモン'],
+                personality: 'カリスマ性があり、人を惹きつける魅力を持つタイプ。リーダーシップを発揮します。',
+                effects: '自信と魅力を高め、印象的な存在感を演出します。重要な交流の場に最適です。'
+            },
+            'social-green': {
+                name: 'ナチュラル フレンドリー ブレンド',
+                description: '自然体の交流を大切にするあなたへ。心地よい親しみやすさを演出する、優しいブレンドです。',
+                ingredients: ['ティーツリー', 'ユーカリ', 'ベルガモット', 'ゼラニウム'],
+                personality: '誠実で親しみやすく、自然体でいられるタイプ。信頼関係を大切にします。',
+                effects: 'リラックスした雰囲気を作り、自然なコミュニケーションを促します。友人との時間に最適です。'
+            },
+            'social-orange': {
+                name: 'エンゲージング エナジー ブレンド',
+                description: '活気ある交流を楽しむあなたへ。エネルギッシュで温かい、魅力的な雰囲気を作るブレンドです。',
+                ingredients: ['マンダリン', 'タンジェリン', 'ジンジャー', 'イランイラン'],
+                personality: 'エネルギッシュで魅力的、人を巻き込む力を持つタイプ。楽しい空気を作り出します。',
+                effects: '活気と温かさを両立させ、魅力的な交流を促します。社交イベントに最適です。'
+            },
+            'social-navy': {
+                name: 'エレガント ソーシャル ブレンド',
+                description: '上品で落ち着いた交流を好むあなたへ。知的で洗練された雰囲気を演出するブレンドです。',
+                ingredients: ['ベチバー', 'サンダルウッド', 'ベルガモット', 'フランキンセンス'],
+                personality: '知的で洗練されており、深い会話を好むタイプ。品格のある交流ができます。',
+                effects: '落ち着いた上品さを演出し、深い対話をサポートします。ビジネスシーンに最適です。'
+            },
+            'social-purple': {
+                name: 'スピリチュアル シナジー ブレンド',
+                description: '深いつながりを求めるあなたへ。心と心が通じ合う、スピリチュアルな交流を促すブレンドです。',
+                ingredients: ['フランキンセンス', 'ラベンダー', 'ローズ', 'サンダルウッド'],
+                personality: '感受性豊かで、深い精神的つながりを大切にするタイプ。本質的な交流を求めます。',
+                effects: '心を開き、深いレベルでのつながりを促します。意味のある対話に最適です。'
+            }
+        };
+
+        // イベントリスナー設定
+        document.querySelectorAll('.option').forEach(option => {
+            option.addEventListener('click', function () {
+                const question = this.dataset.q;
+                const value = this.dataset.v;
+
+                document.querySelectorAll(`[data-q="${question}"]`).forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+
+                this.classList.add('selected');
+                answers[question] = value;
+
+                updateProgress();
+            });
+        });
+
+        document.querySelectorAll('.color-option').forEach(option => {
+            option.addEventListener('click', function () {
+                document.querySelectorAll('.color-option').forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+
+                this.classList.add('selected');
+                answers.color = this.dataset.color;
+
+                updateProgress();
+            });
+        });
+
+        function updateProgress() {
+            let completed = 0;
+            if (answers.q1) completed += 25;
+            if (answers.q2) completed += 25;
+            if (answers.q3) completed += 25;
+            if (answers.color) completed += 25;
+
+            document.getElementById('progressFill').style.width = completed + '%';
+        }
+
+        function goToColorDiagnosis() {
+            if (!answers.q1 || !answers.q2 || !answers.q3) {
+                alert('すべての質問に回答してください');
+                return;
+            }
+
+            document.getElementById('step1').style.display = 'none';
+            document.getElementById('step2').style.display = 'block';
+            window.scrollTo(0, 0);
+        }
+
+        function showResult() {
+            if (!answers.color) {
+                alert('カラーを選択してください');
+                return;
+            }
+
+            // 性格タイプを判定
+            let personalityType = '';
+            const q1Val = answers.q1;
+
+            if (q1Val === 'active') personalityType = 'active';
+            else if (q1Val === 'home') personalityType = 'home';
+            else if (q1Val === 'creative') personalityType = 'creative';
+            else if (q1Val === 'social') personalityType = 'social';
+
+            // ブレンドキーを作成
+            const blendKey = `${personalityType}-${answers.color}`;
+            const blend = blendDatabase[blendKey];
+
+            if (blend) {
+                document.getElementById('personalityType').textContent =
+                    `${getPersonalityName(personalityType)} × ${getColorName(answers.color)}`;
+                document.getElementById('blendName').textContent = blend.name;
+                document.getElementById('blendDescription').textContent = blend.description;
+
+                const ingredientsHtml = blend.ingredients.map(ing =>
+                    `<span class="ingredient">${ing}</span>`
+                ).join('');
+                document.getElementById('ingredients').innerHTML = ingredientsHtml;
+
+                document.getElementById('personalityDescription').textContent = blend.personality;
+                document.getElementById('effects').textContent = blend.effects;
+            }
+
+            document.getElementById('diagnostic').style.display = 'none';
+            document.getElementById('result').classList.add('show');
+            window.scrollTo(0, 0);
+        }
+
+        function getPersonalityName(type) {
+            const names = {
+                'active': 'アクティブタイプ',
+                'home': 'リラックスタイプ',
+                'creative': 'クリエイティブタイプ',
+                'social': 'ソーシャルタイプ'
+            };
+            return names[type] || type;
+        }
+
+        function getColorName(color) {
+            const names = {
+                'blue': '青',
+                'yellow': '黄',
+                'red': '赤',
+                'green': '緑',
+                'orange': '橙',
+                'navy': '紺',
+                'purple': '紫'
+            };
+            return names[color] || color;
+        }
+
+        function restart() {
+            answers.q1 = null;
+            answers.q2 = null;
+            answers.q3 = null;
+            answers.color = null;
+
+            document.querySelectorAll('.option').forEach(opt => opt.classList.remove('selected'));
+            document.querySelectorAll('.color-option').forEach(opt => opt.classList.remove('selected'));
+
+            document.getElementById('step1').style.display = 'block';
+            document.getElementById('step2').style.display = 'none';
+            document.getElementById('diagnostic').style.display = 'block';
+            document.getElementById('result').classList.remove('show');
+
+            updateProgress();
+
+            // remove query param on restart
+            const url = new URL(window.location);
+            url.searchParams.delete('result');
+            window.history.replaceState({}, '', url);
+
+            window.scrollTo(0, 0);
+        }
+
+        function shareResult() {
+            let personalityType = '';
+            const q1Val = answers.q1;
+            if (q1Val === 'active') personalityType = 'active';
+            else if (q1Val === 'home') personalityType = 'home';
+            else if (q1Val === 'creative') personalityType = 'creative';
+            else if (q1Val === 'social') personalityType = 'social';
+
+            const resultParam = `${personalityType}-${answers.color}`;
+            const shareUrl = `${window.location.origin}${window.location.pathname}?result=${resultParam}`;
+            const shareText = `私のパーソナライズアロマ体験: ${document.getElementById('blendName').textContent}`;
+
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Karin - Ultimate Personalized Blend',
+                    text: shareText,
+                    url: shareUrl
+                }).catch(err => {
+                    console.log('Share canceled', err);
+                });
+            } else {
+                navigator.clipboard.writeText(shareUrl).then(() => {
+                    const btn = document.querySelector('.share-btn');
+                    const originalText = btn.innerHTML;
+                    btn.textContent = 'URLをコピーしました！';
+                    setTimeout(() => {
+                        btn.innerHTML = originalText;
+                    }, 2000);
+                });
+            }
+        }
+
+        // Initialize from URL param
+        window.addEventListener('load', () => {
+            const params = new URLSearchParams(window.location.search);
+            const resultParam = params.get('result');
+
+            if (resultParam && resultParam.includes('-')) {
+                const [type, color] = resultParam.split('-');
+                if (type && color) {
+                    // map type back to an answer that produces it
+                    answers.q1 = type;
+                    // Need dummy values for q2/q3 to pass validation if we were to step through, 
+                    // but showResult only strictly needs q1 for type determination and color
+                    answers.q2 = 'dummy';
+                    answers.q3 = 'dummy';
+                    answers.color = color;
+
+                    showResult();
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>
